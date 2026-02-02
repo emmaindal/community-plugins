@@ -41,10 +41,8 @@ import { useNavigate } from 'react-router-dom';
 import { AnnouncementForm } from './AnnouncementForm';
 import slugify from 'slugify';
 import { RequirePermission } from '@backstage/plugin-permission-react';
-import { Box, Button, Grid, IconButton, Typography } from '@material-ui/core';
-import DeleteIcon from '@material-ui/icons/Delete';
-import EditIcon from '@material-ui/icons/Edit';
-import PreviewIcon from '@material-ui/icons/Visibility';
+import { Box, Flex, Button, Grid, ButtonIcon, Text } from '@backstage/ui';
+import { RiDeleteBinLine, RiEditLine, RiEyeLine } from '@remixicon/react';
 import { DateTime } from 'luxon';
 
 type AnnouncementsContentProps = {
@@ -208,64 +206,44 @@ export const AnnouncementsContent = ({
 
   const columns: TableColumn<Announcement>[] = [
     {
-      title: (
-        <Typography>{t('admin.announcementsContent.table.title')}</Typography>
-      ),
+      title: <Text>{t('admin.announcementsContent.table.title')}</Text>,
       sorting: true,
       field: 'title',
       render: rowData => rowData.title,
     },
     {
-      title: (
-        <Typography>{t('admin.announcementsContent.table.body')}</Typography>
-      ),
+      title: <Text>{t('admin.announcementsContent.table.body')}</Text>,
       sorting: true,
       field: 'body',
       render: rowData => rowData.body,
     },
     {
-      title: (
-        <Typography>
-          {t('admin.announcementsContent.table.publisher')}
-        </Typography>
-      ),
+      title: <Text>{t('admin.announcementsContent.table.publisher')}</Text>,
       sorting: true,
       field: 'publisher',
       render: rowData => rowData.publisher,
     },
     {
-      title: (
-        <Typography>
-          {t('admin.announcementsContent.table.onBehalfOf')}
-        </Typography>
-      ),
+      title: <Text>{t('admin.announcementsContent.table.onBehalfOf')}</Text>,
       sorting: true,
       field: 'on_behalf_of',
       render: rowData => rowData.on_behalf_of,
     },
 
     {
-      title: (
-        <Typography>
-          {t('admin.announcementsContent.table.category')}
-        </Typography>
-      ),
+      title: <Text>{t('admin.announcementsContent.table.category')}</Text>,
       sorting: true,
       field: 'category',
       render: rowData => rowData.category?.title ?? '',
     },
     {
-      title: (
-        <Typography>{t('admin.announcementsContent.table.tags')}</Typography>
-      ),
+      title: <Text>{t('admin.announcementsContent.table.tags')}</Text>,
       sorting: true,
       field: 'tags',
       render: rowData => rowData.tags?.map(tag => tag.title).join(', ') || '',
     },
     {
-      title: (
-        <Typography>{t('admin.announcementsContent.table.status')}</Typography>
-      ),
+      title: <Text>{t('admin.announcementsContent.table.status')}</Text>,
       sorting: true,
       field: 'active',
       render: rowData =>
@@ -278,11 +256,7 @@ export const AnnouncementsContent = ({
         ),
     },
     {
-      title: (
-        <Typography>
-          {t('admin.announcementsContent.table.created_at')}
-        </Typography>
-      ),
+      title: <Text>{t('admin.announcementsContent.table.created_at')}</Text>,
       sorting: true,
       field: 'created_at',
       type: 'date',
@@ -290,11 +264,7 @@ export const AnnouncementsContent = ({
         DateTime.fromISO(rowData.created_at).toFormat('M/d/yyyy'),
     },
     {
-      title: (
-        <Typography>
-          {t('admin.announcementsContent.table.start_at')}
-        </Typography>
-      ),
+      title: <Text>{t('admin.announcementsContent.table.start_at')}</Text>,
       sorting: true,
       field: 'start_at',
       type: 'date',
@@ -302,11 +272,7 @@ export const AnnouncementsContent = ({
         DateTime.fromISO(rowData.start_at).toFormat('M/d/yyyy'),
     },
     {
-      title: (
-        <Typography>
-          {t('admin.announcementsContent.table.until_date')}
-        </Typography>
-      ),
+      title: <Text>{t('admin.announcementsContent.table.until_date')}</Text>,
       sorting: true,
       field: 'until_date',
       type: 'date',
@@ -316,44 +282,39 @@ export const AnnouncementsContent = ({
           : '-',
     },
     {
-      title: (
-        <Typography>{t('admin.announcementsContent.table.actions')}</Typography>
-      ),
+      title: <Text>{t('admin.announcementsContent.table.actions')}</Text>,
       render: rowData => {
         return (
-          <Box display="flex" flexDirection="row">
-            <IconButton
+          <Flex direction="row">
+            <ButtonIcon
               aria-label="preview"
-              onClick={() => onTitleClick(rowData)}
-              size="small"
-            >
-              <PreviewIcon fontSize="small" data-testid="preview" />
-            </IconButton>
+              onPress={() => onTitleClick(rowData)}
+              icon={<RiEyeLine size={16} data-testid="preview" />}
+              variant="secondary"
+            />
 
-            <IconButton
+            <ButtonIcon
               aria-label="edit"
-              disabled={
+              isDisabled={
                 permissions.update.loading ||
                 !permissions.update.allowed ||
                 editingAnnouncementId === rowData.id
               }
-              onClick={() => onEdit(rowData)}
-              size="small"
-            >
-              <EditIcon fontSize="small" data-testid="edit-icon" />
-            </IconButton>
+              onPress={() => onEdit(rowData)}
+              icon={<RiEditLine size={16} data-testid="edit-icon" />}
+              variant="secondary"
+            />
 
-            <IconButton
+            <ButtonIcon
               aria-label="delete"
-              disabled={
+              isDisabled={
                 permissions.delete.loading || !permissions.delete.allowed
               }
-              onClick={() => openDeleteDialog(rowData)}
-              size="small"
-            >
-              <DeleteIcon fontSize="small" data-testid="delete-icon" />
-            </IconButton>
-          </Box>
+              onPress={() => openDeleteDialog(rowData)}
+              icon={<RiDeleteBinLine size={16} data-testid="delete-icon" />}
+              variant="secondary"
+            />
+          </Flex>
         );
       },
     },
@@ -361,65 +322,61 @@ export const AnnouncementsContent = ({
 
   return (
     <RequirePermission permission={announcementCreatePermission}>
-      <Grid container>
+      <Grid.Root columns={{ sm: '12' }}>
         {!editingAnnouncementId && (
-          <Grid item xs={12}>
+          <Grid.Item colSpan={{ sm: '12' }}>
             <Button
-              disabled={
+              isDisabled={
                 permissions.create.loading || !permissions.create.allowed
               }
-              variant="contained"
+              variant="primary"
               onClick={() => onCreateButtonClick()}
             >
               {showCreateAnnouncementForm
                 ? t('admin.announcementsContent.cancelButton')
                 : t('admin.announcementsContent.createButton')}
             </Button>
-          </Grid>
+          </Grid.Item>
         )}
 
         {showCreateAnnouncementForm && (
-          <Grid item xs={12}>
+          <Grid.Item colSpan={{ sm: '12' }}>
             <AnnouncementForm
               initialData={{ active: !defaultInactive } as Announcement}
               onSubmit={onSubmit}
             />
-          </Grid>
+          </Grid.Item>
         )}
 
         {editingAnnouncementId && announcementToEdit && (
-          <Grid item xs={12}>
+          <Grid.Item colSpan={{ sm: '12' }}>
             <Box>
-              <Box
-                display="flex"
-                justifyContent="space-between"
-                style={{ marginBottom: 16 }}
-              >
-                <Typography variant="h6">
+              <Flex justify="between" style={{ marginBottom: 16 }}>
+                <Text variant="title-small">
                   {t('announcementForm.editAnnouncement')}
-                </Typography>
-                <Button variant="outlined" onClick={onCancelEdit} size="small">
+                </Text>
+                <Button variant="secondary" onClick={onCancelEdit}>
                   {t('admin.announcementsContent.cancelButton')}
                 </Button>
-              </Box>
+              </Flex>
               <AnnouncementForm
                 initialData={announcementToEdit}
                 onSubmit={onUpdate}
               />
             </Box>
-          </Grid>
+          </Grid.Item>
         )}
 
-        <Grid item xs={12}>
+        <Grid.Item colSpan={{ sm: '12' }}>
           <Table
             title={t('admin.announcementsContent.announcements')}
             options={{ pageSize: 20, search: true }}
             columns={columns}
             data={announcements?.results ?? []}
             emptyContent={
-              <Typography style={{ padding: 2, textAlign: 'center' }}>
+              <Text style={{ padding: 2, textAlign: 'center' }}>
                 {t('admin.announcementsContent.noAnnouncementsFound')}
-              </Typography>
+              </Text>
             }
           />
 
@@ -428,8 +385,8 @@ export const AnnouncementsContent = ({
             onCancel={onCancelDelete}
             onConfirm={onConfirmDelete}
           />
-        </Grid>
-      </Grid>
+        </Grid.Item>
+      </Grid.Root>
     </RequirePermission>
   );
 };

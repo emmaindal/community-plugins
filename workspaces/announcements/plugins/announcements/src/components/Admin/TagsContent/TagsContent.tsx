@@ -34,8 +34,8 @@ import {
 import { useApi, alertApiRef } from '@backstage/core-plugin-api';
 import { RequirePermission } from '@backstage/plugin-permission-react';
 import { ResponseError } from '@backstage/errors';
-import { Button, Grid, IconButton, Typography } from '@material-ui/core';
-import DeleteIcon from '@material-ui/icons/Delete';
+import { Button, Grid, ButtonIcon, Text } from '@backstage/ui';
+import { RiDeleteBinLine } from '@remixicon/react';
 
 import { useDeleteDialogState, DeleteDialog, TitleForm } from '../shared';
 
@@ -128,28 +128,30 @@ export const TagsContent = () => {
 
   const columns: TableColumn<Tag>[] = [
     {
-      title: <Typography>{t('admin.tagsContent.table.title')}</Typography>,
+      title: <Text>{t('admin.tagsContent.table.title')}</Text>,
       sorting: true,
       field: 'title',
       render: rowData => rowData.title,
     },
     {
-      title: <Typography>{t('admin.tagsContent.table.slug')}</Typography>,
+      title: <Text>{t('admin.tagsContent.table.slug')}</Text>,
       sorting: true,
       field: 'slug',
       render: rowData => rowData.slug,
     },
     {
-      title: <Typography>{t('admin.tagsContent.table.actions')}</Typography>,
+      title: <Text>{t('admin.tagsContent.table.actions')}</Text>,
       render: rowData => {
         return (
-          <IconButton
+          <ButtonIcon
             aria-label="delete"
-            disabled={permissions.delete.loading || !permissions.delete.allowed}
-            onClick={() => openDeleteDialog(rowData)}
-          >
-            <DeleteIcon fontSize="small" data-testid="delete-icon" />
-          </IconButton>
+            isDisabled={
+              permissions.delete.loading || !permissions.delete.allowed
+            }
+            onPress={() => openDeleteDialog(rowData)}
+            icon={<RiDeleteBinLine size={16} data-testid="delete-icon" />}
+            variant="secondary"
+          />
         );
       },
     },
@@ -157,21 +159,23 @@ export const TagsContent = () => {
 
   return (
     <RequirePermission permission={announcementCreatePermission}>
-      <Grid container>
-        <Grid item xs={12}>
+      <Grid.Root columns={{ sm: '12' }}>
+        <Grid.Item colSpan={{ sm: '12' }}>
           <Button
-            disabled={permissions.create.loading || !permissions.create.allowed}
-            variant="contained"
+            isDisabled={
+              permissions.create.loading || !permissions.create.allowed
+            }
+            variant="primary"
             onClick={() => onCreateButtonClick()}
           >
             {showNewTagForm
               ? t('admin.tagsContent.cancelButton')
               : t('admin.tagsContent.createButton')}
           </Button>
-        </Grid>
+        </Grid.Item>
 
         {showNewTagForm && (
-          <Grid item xs={12}>
+          <Grid.Item colSpan={{ sm: '12' }}>
             <TitleForm<Tag>
               translationKeys={translationKeys}
               onSubmit={onSubmit}
@@ -181,29 +185,29 @@ export const TagsContent = () => {
                 button: 'tag-submit-button',
               }}
             />
-          </Grid>
+          </Grid.Item>
         )}
 
-        <Grid item xs={12}>
+        <Grid.Item colSpan={{ sm: '12' }}>
           <Table
             title="Tags"
             options={{ pageSize: 20, search: true }}
             columns={columns}
             data={tags ?? []}
             emptyContent={
-              <Typography style={{ padding: 2, textAlign: 'center' }}>
+              <Text style={{ padding: 2, textAlign: 'center' }}>
                 {t('admin.tagsContent.table.noTagsFound')}
-              </Typography>
+              </Text>
             }
           />
-        </Grid>
+        </Grid.Item>
 
         <DeleteDialog
           isOpen={isDeleteDialogOpen}
           onCancel={onCancelDelete}
           onConfirm={onConfirmDelete}
         />
-      </Grid>
+      </Grid.Root>
     </RequirePermission>
   );
 };

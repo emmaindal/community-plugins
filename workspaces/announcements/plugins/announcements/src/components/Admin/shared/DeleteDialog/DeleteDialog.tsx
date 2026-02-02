@@ -13,7 +13,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Button, Dialog, DialogActions, DialogTitle } from '@material-ui/core';
+import {
+  Button,
+  Dialog,
+  DialogTrigger,
+  DialogHeader,
+  DialogFooter,
+} from '@backstage/ui';
 import {
   useAnnouncementsTranslation,
   useAnnouncementsPermissions,
@@ -36,19 +42,32 @@ export const DeleteDialog = (props: DeleteDialogProps) => {
   const deleteText = t('confirmDeleteDialog.delete');
 
   return (
-    <Dialog open={isOpen} onClose={onCancel}>
-      <DialogTitle>{dialogTitle}</DialogTitle>
-      <DialogActions>
-        <Button onClick={onCancel}>{cancelText}</Button>
-
-        <Button
-          disabled={permissions.delete.loading || !permissions.delete.allowed}
-          onClick={onConfirm}
-          color="secondary"
-        >
-          {deleteText}
-        </Button>
-      </DialogActions>
-    </Dialog>
+    <DialogTrigger>
+      <Dialog
+        isOpen={isOpen}
+        isDismissable
+        onOpenChange={open => {
+          if (!open) {
+            onCancel();
+          }
+        }}
+      >
+        <DialogHeader>{dialogTitle}</DialogHeader>
+        <DialogFooter>
+          <Button
+            isDisabled={
+              permissions.delete.loading || !permissions.delete.allowed
+            }
+            onClick={onConfirm}
+            variant="primary"
+          >
+            {deleteText}
+          </Button>
+          <Button onClick={onCancel} variant="secondary" slot="close">
+            {cancelText}
+          </Button>
+        </DialogFooter>
+      </Dialog>
+    </DialogTrigger>
   );
 };

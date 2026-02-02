@@ -21,28 +21,9 @@ import {
 } from '@backstage/plugin-search-common';
 import { HighlightedSearchResultText } from '@backstage/plugin-search-react';
 import { useAnnouncementsTranslation } from '@backstage-community/plugin-announcements-react';
-import {
-  makeStyles,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-  Typography,
-} from '@material-ui/core';
-import RecordVoiceOverIcon from '@material-ui/icons/RecordVoiceOver';
-
-const useStyles = makeStyles({
-  createdAt: {
-    display: 'block',
-    marginTop: '0.2rem',
-    marginBottom: '0.8rem',
-  },
-  excerpt: {
-    lineHeight: '1.55',
-  },
-  itemText: {
-    wordBreak: 'break-all',
-  },
-});
+import { Box, Flex, Text } from '@backstage/ui';
+import { RiMegaphoneLine } from '@remixicon/react';
+import styles from './AnnouncementSearchResultListItem.module.css';
 
 type IndexableAnnouncement = IndexableDocument & {
   createdAt: string;
@@ -59,7 +40,6 @@ export const AnnouncementSearchResultListItem = ({
   result,
   highlight,
 }: AnnouncementSearchResultProps) => {
-  const classes = useStyles();
   const { t } = useAnnouncementsTranslation();
 
   if (!result) {
@@ -84,12 +64,12 @@ export const AnnouncementSearchResultListItem = ({
 
   const excerpt = (
     <>
-      <Typography component="span" className={classes.createdAt}>
+      <Text as="span" className={styles.createdAt}>
         {`${t('announcementSearchResultListItem.published')} `}
-        <Typography component="span" title={document.createdAt}>
+        <Text as="span" title={document.createdAt}>
           {DateTime.fromISO(document.createdAt).toRelative()}
-        </Typography>
-      </Typography>
+        </Text>
+      </Text>
       <>
         {highlight?.fields.text ? (
           <HighlightedSearchResultText
@@ -105,16 +85,17 @@ export const AnnouncementSearchResultListItem = ({
   );
 
   return (
-    <ListItem alignItems="center">
-      <ListItemIcon title={t('announcementSearchResultListItem.announcement')}>
-        <RecordVoiceOverIcon />
-      </ListItemIcon>
-      <ListItemText
-        primary={title}
-        secondary={excerpt}
-        className={classes.itemText}
-        primaryTypographyProps={{ variant: 'h6' }}
-      />
-    </ListItem>
+    <Flex align="center" className={styles.listItem}>
+      <Box
+        className={styles.listItemIcon}
+        aria-label={t('announcementSearchResultListItem.announcement')}
+      >
+        <RiMegaphoneLine size={24} />
+      </Box>
+      <Flex direction="column" className={styles.itemText}>
+        <Text className={styles.title}>{title}</Text>
+        <Text color="secondary">{excerpt}</Text>
+      </Flex>
+    </Flex>
   );
 };

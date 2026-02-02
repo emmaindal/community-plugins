@@ -13,17 +13,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useAnnouncementsTranslation } from '@backstage-community/plugin-announcements-react';
 import {
+  Box,
   Button,
   Card,
-  CardActions,
-  CardContent,
   CardHeader,
+  CardBody,
+  CardFooter,
   Grid,
   TextField,
-} from '@material-ui/core';
+} from '@backstage/ui';
 
 export type TagFormProps = {
   onSubmit: (data: { title: string }) => void;
@@ -39,10 +40,10 @@ export const TagForm = ({
   const { t } = useAnnouncementsTranslation();
   const [form, setForm] = useState<{ title: string }>(initialData);
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (value: string) => {
     setForm({
       ...form,
-      [e.target.name]: e.target.value,
+      title: value,
     });
   };
 
@@ -54,38 +55,32 @@ export const TagForm = ({
   return (
     <form onSubmit={handleSubmit}>
       <Card>
-        <CardHeader
-          title={
-            initialData.title ? t('tagsForm.editTag') : t('tagsForm.newTag')
-          }
-        />
-        <CardContent>
-          <Grid container spacing={3}>
-            <Grid item xs={12}>
+        <CardHeader>
+          {initialData.title ? t('tagsForm.editTag') : t('tagsForm.newTag')}
+        </CardHeader>
+        <CardBody>
+          <Grid.Root columns={{ sm: '12' }} gap="6">
+            <Grid.Item colSpan={{ sm: '12' }}>
               <TextField
-                required
-                name="title"
+                isRequired
+                id="title"
                 label={t('tagsForm.titleLabel')}
                 value={form.title}
                 onChange={handleChange}
-                fullWidth
               />
-            </Grid>
-          </Grid>
-        </CardContent>
-        <CardActions>
-          <Button onClick={onCancel}>
-            {t('admin.tagsContent.cancelButton')}
-          </Button>
-          <Button
-            type="submit"
-            color="primary"
-            disabled={!form.title}
-            variant="contained"
-          >
-            {t('tagsForm.submit')}
-          </Button>
-        </CardActions>
+            </Grid.Item>
+          </Grid.Root>
+        </CardBody>
+        <CardFooter>
+          <Box style={{ display: 'flex', gap: 'var(--bui-space-2)' }}>
+            <Button onClick={onCancel} variant="secondary">
+              {t('admin.tagsContent.cancelButton')}
+            </Button>
+            <Button type="submit" isDisabled={!form.title} variant="primary">
+              {t('tagsForm.submit')}
+            </Button>
+          </Box>
+        </CardFooter>
       </Card>
     </form>
   );

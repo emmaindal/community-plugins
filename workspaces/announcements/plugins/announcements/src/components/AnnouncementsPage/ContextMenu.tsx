@@ -13,74 +13,34 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { SyntheticEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useRouteRef } from '@backstage/core-plugin-api';
 import { useAnnouncementsTranslation } from '@backstage-community/plugin-announcements-react';
-import {
-  makeStyles,
-  Box,
-  IconButton,
-  Popover,
-  MenuList,
-  MenuItem,
-  ListItemIcon,
-  ListItemText,
-} from '@material-ui/core';
-import MoreVert from '@material-ui/icons/MoreVert';
-import Description from '@material-ui/icons/Description';
+import { Box, ButtonIcon, Menu, MenuItem, MenuTrigger } from '@backstage/ui';
+import { RiMore2Line, RiFileTextLine } from '@remixicon/react';
 import { announcementAdminRouteRef } from '../../routes';
 
-const useStyles = makeStyles(theme => ({
-  button: {
-    color: theme.page.fontColor,
-  },
-}));
-
 export function ContextMenu() {
-  const classes = useStyles();
-  const [anchorEl, setAnchorEl] = useState<HTMLButtonElement>();
   const announcementsLink = useRouteRef(announcementAdminRouteRef);
   const navigate = useNavigate();
   const { t } = useAnnouncementsTranslation();
 
-  const onOpen = (event: SyntheticEvent<HTMLButtonElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-
-  const onClose = () => {
-    setAnchorEl(undefined);
-  };
-
   return (
     <Box data-testid="announcements-context-menu">
-      <IconButton
-        aria-label="more"
-        aria-controls="long-menu"
-        aria-haspopup="true"
-        onClick={onOpen}
-        data-testid="menu-button"
-        color="inherit"
-        className={classes.button}
-      >
-        <MoreVert />
-      </IconButton>
-      <Popover
-        open={Boolean(anchorEl)}
-        onClose={onClose}
-        anchorEl={anchorEl}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-      >
-        <MenuList>
-          <MenuItem onClick={() => navigate(announcementsLink())}>
-            <ListItemIcon>
-              <Description fontSize="small" />
-            </ListItemIcon>
-            <ListItemText primary={t('announcementsPage.contextMenu.admin')} />
+      <MenuTrigger>
+        <ButtonIcon
+          aria-label="more"
+          data-testid="menu-button"
+          icon={<RiMore2Line />}
+          variant="secondary"
+        />
+        <Menu>
+          <MenuItem onAction={() => navigate(announcementsLink())}>
+            <RiFileTextLine size={16} />
+            {t('announcementsPage.contextMenu.admin')}
           </MenuItem>
-        </MenuList>
-      </Popover>
+        </Menu>
+      </MenuTrigger>
     </Box>
   );
 }

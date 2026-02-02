@@ -34,8 +34,8 @@ import {
 import { useApi, alertApiRef } from '@backstage/core-plugin-api';
 import { RequirePermission } from '@backstage/plugin-permission-react';
 import { ResponseError } from '@backstage/errors';
-import { Button, Grid, IconButton, Typography } from '@material-ui/core';
-import DeleteIcon from '@material-ui/icons/Delete';
+import { Button, Grid, ButtonIcon, Text } from '@backstage/ui';
+import { RiDeleteBinLine } from '@remixicon/react';
 
 import { useDeleteDialogState, DeleteDialog, TitleForm } from '../shared';
 
@@ -118,32 +118,30 @@ export const CategoriesContent = () => {
 
   const columns: TableColumn<Category>[] = [
     {
-      title: (
-        <Typography>{t('admin.categoriesContent.table.title')}</Typography>
-      ),
+      title: <Text>{t('admin.categoriesContent.table.title')}</Text>,
       sorting: true,
       field: 'title',
       render: rowData => rowData.title,
     },
     {
-      title: <Typography>{t('admin.categoriesContent.table.slug')}</Typography>,
+      title: <Text>{t('admin.categoriesContent.table.slug')}</Text>,
       sorting: true,
       field: 'slug',
       render: rowData => rowData.slug,
     },
     {
-      title: (
-        <Typography>{t('admin.categoriesContent.table.actions')}</Typography>
-      ),
+      title: <Text>{t('admin.categoriesContent.table.actions')}</Text>,
       render: rowData => {
         return (
-          <IconButton
+          <ButtonIcon
             aria-label="delete"
-            disabled={permissions.delete.loading || !permissions.delete.allowed}
-            onClick={() => openDeleteDialog(rowData)}
-          >
-            <DeleteIcon fontSize="small" data-testid="delete-icon" />
-          </IconButton>
+            isDisabled={
+              permissions.delete.loading || !permissions.delete.allowed
+            }
+            onPress={() => openDeleteDialog(rowData)}
+            icon={<RiDeleteBinLine size={16} data-testid="delete-icon" />}
+            variant="secondary"
+          />
         );
       },
     },
@@ -151,48 +149,50 @@ export const CategoriesContent = () => {
 
   return (
     <RequirePermission permission={announcementCreatePermission}>
-      <Grid container>
-        <Grid item xs={12}>
+      <Grid.Root columns={{ sm: '12' }}>
+        <Grid.Item colSpan={{ sm: '12' }}>
           <Button
-            disabled={permissions.create.loading || !permissions.create.allowed}
-            variant="contained"
+            isDisabled={
+              permissions.create.loading || !permissions.create.allowed
+            }
+            variant="primary"
             onClick={() => onCreateButtonClick()}
           >
             {showNewCategoryForm
               ? t('admin.categoriesContent.cancelButton')
               : t('admin.categoriesContent.createButton')}
           </Button>
-        </Grid>
+        </Grid.Item>
 
         {showNewCategoryForm && (
-          <Grid item xs={12}>
+          <Grid.Item colSpan={{ sm: '12' }}>
             <TitleForm<Category>
               translationKeys={translationKeys}
               onSubmit={onSubmit}
             />
-          </Grid>
+          </Grid.Item>
         )}
 
-        <Grid item xs={12}>
+        <Grid.Item colSpan={{ sm: '12' }}>
           <Table
             title="Categories"
             options={{ pageSize: 20, search: true }}
             columns={columns}
             data={categories ?? []}
             emptyContent={
-              <Typography style={{ padding: 2, textAlign: 'center' }}>
+              <Text style={{ padding: 2, textAlign: 'center' }}>
                 {t('admin.categoriesContent.table.noCategoriesFound')}
-              </Typography>
+              </Text>
             }
           />
-        </Grid>
+        </Grid.Item>
 
         <DeleteDialog
           isOpen={isDeleteDialogOpen}
           onCancel={onCancelDelete}
           onConfirm={onConfirmDelete}
         />
-      </Grid>
+      </Grid.Root>
     </RequirePermission>
   );
 };

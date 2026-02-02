@@ -34,14 +34,15 @@ import {
 } from '@backstage-community/plugin-announcements-react';
 import {
   Box,
+  Flex,
+  Text,
+  Tag,
   Card,
-  CardContent,
   CardHeader,
-  Chip,
-  makeStyles,
+  CardBody,
   Tooltip,
-  Typography,
-} from '@material-ui/core';
+} from '@backstage/ui';
+import { TooltipTrigger } from 'react-aria-components';
 import { Alert, Pagination } from '@material-ui/lab';
 
 import { announcementViewRouteRef, rootRouteRef } from '../../routes';
@@ -49,19 +50,7 @@ import { ContextMenu } from './ContextMenu';
 import { formatAnnouncementStartTime } from '../utils/announcementDateUtils';
 import { MarkdownRendererTypeProps } from '../MarkdownRenderer/MarkdownRenderer';
 import { truncate } from '../utils/truncateUtils';
-
-const useStyles = makeStyles(theme => {
-  return {
-    cardHeader: {
-      color: theme?.palette?.text?.primary || '#000',
-    },
-    pagination: {
-      display: 'flex',
-      justifyContent: 'center',
-      marginTop: theme?.spacing?.(4) || 32,
-    },
-  };
-});
+import styles from './AnnouncementsPage.module.css';
 
 const AnnouncementCard = ({
   announcement,
@@ -72,84 +61,81 @@ const AnnouncementCard = ({
   options: AnnouncementCardProps;
   hideStartAt?: boolean;
 }) => {
-  const classes = useStyles();
   const announcementsLink = useRouteRef(rootRouteRef);
   const viewAnnouncementLink = useRouteRef(announcementViewRouteRef);
   const { t } = useAnnouncementsTranslation();
 
   const title = (
-    <Tooltip
-      title={announcement.title}
-      disableFocusListener
-      data-testid="announcement-card-title-tooltip"
-    >
+    <TooltipTrigger>
       <Link
-        className={classes.cardHeader}
+        className={styles.cardHeader}
         to={viewAnnouncementLink({ id: announcement.id })}
+        data-testid="announcement-card-title-tooltip"
       >
         {truncate(announcement.title, titleLength)}
       </Link>
-    </Tooltip>
-  );
-  const subTitle = (
-    <>
-      <Typography variant="body2" color="textSecondary" component="span">
-        {t('announcementsPage.card.by')}{' '}
-        <EntityRefLink
-          entityRef={announcement.on_behalf_of || announcement.publisher}
-          hideIcon
-        />
-        {announcement.category && (
-          <>
-            {' '}
-            {t('announcementsPage.card.in')}{' '}
-            <Link
-              to={`${announcementsLink()}?category=${
-                announcement.category.slug
-              }`}
-            >
-              {announcement.category.title}
-            </Link>
-          </>
-        )}
-        , {DateTime.fromISO(announcement.created_at).toRelative()}
-      </Typography>
-      <Box>
-        {!hideStartAt && (
-          <Typography variant="caption" color="textSecondary">
-            {formatAnnouncementStartTime(
-              announcement.start_at,
-              t('announcementsCard.occurred'),
-              t('announcementsCard.scheduled'),
-              t('announcementsCard.today'),
-            )}
-          </Typography>
-        )}
-      </Box>
-      {announcement.tags && announcement.tags.length > 0 && (
-        <Typography variant="body2" color="textSecondary">
-          <Box mt={1}>
-            {announcement.tags.map(tag => (
-              <Chip
-                key={tag.slug}
-                size="small"
-                label={tag.title}
-                component={Link}
-                to={`${announcementsLink()}?tags=${tag.slug}`}
-                clickable
-                style={{ marginRight: 4, marginBottom: 4 }}
-              />
-            ))}
-          </Box>
-        </Typography>
-      )}
-    </>
+      <Tooltip>{announcement.title}</Tooltip>
+    </TooltipTrigger>
   );
 
   return (
     <Card>
-      <CardHeader title={title} subheader={subTitle} />
-      <CardContent>{announcement.excerpt}</CardContent>
+      <CardHeader>
+        {title}
+        <Text variant="body-small" color="secondary" as="span">
+          {t('announcementsPage.card.by')}{' '}
+          <EntityRefLink
+            entityRef={announcement.on_behalf_of || announcement.publisher}
+            hideIcon
+          />
+          {announcement.category && (
+            <>
+              {' '}
+              {t('announcementsPage.card.in')}{' '}
+              <Link
+                to={`${announcementsLink()}?category=${
+                  announcement.category.slug
+                }`}
+              >
+                {announcement.category.title}
+              </Link>
+            </>
+          )}
+          , {DateTime.fromISO(announcement.created_at).toRelative()}
+        </Text>
+        <Box>
+          {!hideStartAt && (
+            <Text variant="body-small" color="secondary">
+              {formatAnnouncementStartTime(
+                announcement.start_at,
+                t('announcementsCard.occurred'),
+                t('announcementsCard.scheduled'),
+                t('announcementsCard.today'),
+              )}
+            </Text>
+          )}
+        </Box>
+        {announcement.tags && announcement.tags.length > 0 && (
+          <Flex
+            style={{
+              flexWrap: 'wrap',
+              gap: 'var(--bui-space-1)',
+              marginTop: 'var(--bui-space-2)',
+            }}
+          >
+            {announcement.tags.map(tag => (
+              <Tag
+                key={tag.slug}
+                size="small"
+                href={`${announcementsLink()}?tags=${tag.slug}`}
+              >
+                {tag.title}
+              </Tag>
+            ))}
+          </Flex>
+        )}
+      </CardHeader>
+      <CardBody>{announcement.excerpt}</CardBody>
     </Card>
   );
 };
@@ -173,7 +159,6 @@ const AnnouncementsGrid = ({
   order?: 'asc' | 'desc';
   hideStartAt?: boolean;
 }) => {
-  const classes = useStyles();
   const location = useLocation();
   const queryParams = new URLSearchParams(location.search);
 
@@ -220,7 +205,7 @@ const AnnouncementsGrid = ({
       </ItemCardGrid>
 
       {announcements && announcements.count !== 0 && (
-        <div className={classes.pagination}>
+        <div className={styles.pagination}>
           <Pagination
             count={Math.ceil(announcements.count / maxPerPage)}
             page={page}

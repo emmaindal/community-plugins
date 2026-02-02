@@ -17,7 +17,7 @@ import {
   SearchFilterResultTypeBlueprint,
   SearchResultListItemBlueprint,
 } from '@backstage/plugin-search-react/alpha';
-import NewReleasesIcon from '@material-ui/icons/NewReleases';
+import { RiMegaphoneLine } from '@remixicon/react';
 
 export const announcementsSearchResultListItem =
   SearchResultListItemBlueprint.make({
@@ -35,6 +35,6 @@ export const announcementsSearchFilterResultType =
     params: {
       name: 'Announcements',
       value: 'announcements',
-      icon: <NewReleasesIcon />,
+      icon: <RiMegaphoneLine />,
     },
   });

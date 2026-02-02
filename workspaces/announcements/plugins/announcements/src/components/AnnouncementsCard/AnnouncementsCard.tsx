@@ -33,28 +33,10 @@ import {
   useAnnouncementsTranslation,
   useAnnouncementsPermissions,
 } from '@backstage-community/plugin-announcements-react';
-import {
-  makeStyles,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-  Typography,
-  Box,
-  Chip,
-} from '@material-ui/core';
+import { Box, Flex, Text, Tag } from '@backstage/ui';
 import { Alert } from '@material-ui/lab';
-import NewReleasesIcon from '@material-ui/icons/NewReleases';
-
-const useStyles = makeStyles({
-  newAnnouncementIcon: {
-    minWidth: '36px',
-  },
-  chipStyle: {
-    marginRight: 4,
-    marginBottom: 4,
-  },
-});
+import { RiMegaphoneLine } from '@remixicon/react';
+import styles from './AnnouncementsCard.module.css';
 
 type AnnouncementsCardOpts = {
   title?: string;
@@ -79,7 +61,6 @@ export const AnnouncementsCard = ({
   current,
   hideStartAt,
 }: AnnouncementsCardOpts) => {
-  const classes = useStyles();
   const announcementsApi = useApi(announcementsApiRef);
   const announcementsLink = useRouteRef(rootRouteRef);
   const viewAnnouncementLink = useRouteRef(announcementViewRouteRef);
@@ -116,103 +97,101 @@ export const AnnouncementsCard = ({
       variant={variant}
       deepLink={deepLink}
     >
-      <List dense>
+      <ul className={styles.list}>
         {announcements.results.map(announcement => (
-          <ListItem key={announcement.id}>
-            <ListItemIcon
-              className={classes.newAnnouncementIcon}
+          <li key={announcement.id} className={styles.listItem}>
+            <Box
+              className={styles.listItemIcon}
+              aria-label={t('announcementsCard.new')}
               style={{
                 visibility:
                   lastSeen < DateTime.fromISO(announcement.created_at)
                     ? 'visible'
                     : 'hidden',
               }}
-              title={t('announcementsCard.new')}
             >
-              <NewReleasesIcon />
-            </ListItemIcon>
-            <ListItemText
-              primary={
-                <Link
-                  to={viewAnnouncementLink({ id: announcement.id })}
-                  variant="inherit"
-                  onClick={() =>
-                    analytics.captureEvent('click', announcement.title, {
-                      attributes: {
-                        announcementId: announcement.id,
-                        location: 'AnnouncementsCard',
-                      },
-                    })
-                  }
-                >
-                  {announcement.title}
-                </Link>
-              }
-              secondary={
-                <Box>
-                  <Typography variant="body2" color="textSecondary">
-                    {DateTime.fromISO(announcement.created_at).toRelative()}
-                    {announcement.category && (
-                      <>
-                        {` ${t('announcementsCard.in')} `}
-                        <Link
-                          to={`${announcementsLink()}?category=${
-                            announcement.category.slug
-                          }`}
-                          variant="inherit"
-                        >
-                          {announcement.category.title}
-                        </Link>
-                      </>
-                    )}
-                  </Typography>
-                  <Typography variant="body2" color="textSecondary">
-                    {announcement.excerpt}
-                    {announcement.tags && announcement.tags.length > 0 && (
-                      <Box mt={1}>
-                        {announcement.tags.map(tag => (
-                          <Chip
-                            key={tag.slug}
-                            size="small"
-                            label={tag.title}
-                            component={Link}
-                            to={`${announcementsLink()}?tags=${tag.slug}`}
-                            clickable
-                            className={classes.chipStyle}
-                          />
-                        ))}
-                      </Box>
-                    )}
-                  </Typography>
-                  {!hideStartAt && (
-                    <Typography variant="caption" color="textSecondary">
-                      {formatAnnouncementStartTime(
-                        announcement.start_at,
-                        t('announcementsCard.occurred'),
-                        t('announcementsCard.scheduled'),
-                        t('announcementsCard.today'),
-                      )}
-                    </Typography>
+              <RiMegaphoneLine size={20} />
+            </Box>
+            <Flex direction="column" className={styles.listItemContent}>
+              <Link
+                to={viewAnnouncementLink({ id: announcement.id })}
+                onClick={() =>
+                  analytics.captureEvent('click', announcement.title, {
+                    attributes: {
+                      announcementId: announcement.id,
+                      location: 'AnnouncementsCard',
+                    },
+                  })
+                }
+              >
+                {announcement.title}
+              </Link>
+              <Box>
+                <Text variant="body-small" color="secondary">
+                  {DateTime.fromISO(announcement.created_at).toRelative()}
+                  {announcement.category && (
+                    <>
+                      {` ${t('announcementsCard.in')} `}
+                      <Link
+                        to={`${announcementsLink()}?category=${
+                          announcement.category.slug
+                        }`}
+                      >
+                        {announcement.category.title}
+                      </Link>
+                    </>
                   )}
-                </Box>
-              }
-            />{' '}
-          </ListItem>
+                </Text>
+                <Text variant="body-small" color="secondary">
+                  {announcement.excerpt}
+                  {announcement.tags && announcement.tags.length > 0 && (
+                    <Flex
+                      style={{
+                        flexWrap: 'wrap',
+                        gap: 'var(--bui-space-1)',
+                        marginTop: 'var(--bui-space-2)',
+                      }}
+                    >
+                      {announcement.tags.map(tag => (
+                        <Tag
+                          key={tag.slug}
+                          size="small"
+                          href={`${announcementsLink()}?tags=${tag.slug}`}
+                        >
+                          {tag.title}
+                        </Tag>
+                      ))}
+                    </Flex>
+                  )}
+                </Text>
+                {!hideStartAt && (
+                  <Text variant="body-small" color="secondary">
+                    {formatAnnouncementStartTime(
+                      announcement.start_at,
+                      t('announcementsCard.occurred'),
+                      t('announcementsCard.scheduled'),
+                      t('announcementsCard.today'),
+                    )}
+                  </Text>
+                )}
+              </Box>
+            </Flex>
+          </li>
         ))}
         {announcements.count === 0 &&
           !permissions.create.loading &&
           permissions.create.allowed && (
-            <ListItem>
-              <ListItemText>
+            <li className={styles.listItem}>
+              <Text>
                 {`${t('announcementsCard.noAnnouncements')} `}
-                <Link to={announcementAdminLink()} variant="inherit">
+                <Link to={announcementAdminLink()}>
                   {t('announcementsCard.addOne')}
                 </Link>
                 ?
-              </ListItemText>
-            </ListItem>
+              </Text>
+            </li>
           )}
-      </List>
+      </ul>
     </InfoCard>
   );
 };

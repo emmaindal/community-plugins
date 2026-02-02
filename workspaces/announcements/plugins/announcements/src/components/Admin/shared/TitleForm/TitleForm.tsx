@@ -13,10 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { ChangeEvent, FormEvent, useMemo, useState } from 'react';
+import { FormEvent, useMemo, useState } from 'react';
 import { InfoCard } from '@backstage/core-components';
 import { useAnnouncementsPermissions } from '@backstage-community/plugin-announcements-react';
-import { Box, Button, TextField } from '@material-ui/core';
+import { Box, Button, TextField } from '@backstage/ui';
 
 type TitleFormTranslationKeys = {
   new: string;
@@ -51,10 +51,10 @@ export const TitleForm = <T extends TitleFormRequest>(
   const [loading, setLoading] = useState(false);
   const permissions = useAnnouncementsPermissions();
 
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (value: string) => {
     setForm(prev => ({
       ...prev,
-      title: event.target.value,
+      title: value,
     }));
   };
 
@@ -89,7 +89,7 @@ export const TitleForm = <T extends TitleFormRequest>(
       title={initialData?.title ? translationKeys.edit : translationKeys.new}
     >
       <form onSubmit={handleSubmit} data-testid={testIds?.form ?? 'title-form'}>
-        <Box py={2}>
+        <Box py="4">
           <TextField
             id="title"
             data-testid={testIds?.input ?? 'title-input'}
@@ -97,18 +97,15 @@ export const TitleForm = <T extends TitleFormRequest>(
             label={translationKeys.titleLabel}
             value={form.title}
             onChange={handleChange}
-            variant="outlined"
-            fullWidth
-            required
+            isRequired
           />
         </Box>
 
         <Button
-          variant="contained"
-          color="primary"
+          variant="primary"
           type="submit"
           data-testid={testIds?.button ?? 'title-submit-button'}
-          disabled={isDisabled}
+          isDisabled={isDisabled}
         >
           {translationKeys.submit}
         </Button>

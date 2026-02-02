@@ -30,52 +30,13 @@ import {
   SIGNALS_CHANNEL_ANNOUNCEMENTS,
 } from '@backstage-community/plugin-announcements-common';
 import { useSignal } from '@backstage/plugin-signals-react';
-import {
-  makeStyles,
-  Snackbar,
-  SnackbarContent,
-  IconButton,
-  Typography,
-} from '@material-ui/core';
-import Close from '@material-ui/icons/Close';
+import { Box, Flex, Text, ButtonIcon } from '@backstage/ui';
+import { RiCloseLine } from '@remixicon/react';
 import { Alert } from '@material-ui/lab';
 
 import { announcementViewRouteRef } from '../../routes';
 import { truncate } from '../utils/truncateUtils';
-
-const useStyles = makeStyles(theme => {
-  return {
-    // showing on top, as a block
-    blockPositioning: {
-      padding: theme?.spacing?.(0) ?? 0,
-      position: 'relative',
-      marginBottom: theme?.spacing?.(4) ?? 32,
-      marginTop: theme?.spacing?.(3) ?? -24,
-      zIndex: 'unset',
-    },
-    // showing on top, as a floating alert
-    floatingPositioning: {},
-    icon: {
-      fontSize: 20,
-    },
-    bannerIcon: {
-      fontSize: 20,
-      marginRight: '0.5rem',
-    },
-    content: {
-      width: '100%',
-      maxWidth: 'inherit',
-      flexWrap: 'nowrap',
-      backgroundColor: theme?.palette?.banner?.info ?? '#f0f0f0',
-      display: 'flex',
-      alignItems: 'center',
-      color: theme?.palette?.banner?.text ?? '#000000',
-      '& a': {
-        color: theme?.palette?.banner?.link ?? '#0068c8',
-      },
-    },
-  };
-});
+import styles from './NewAnnouncementBanner.module.css';
 
 type CardOptions = {
   titleLength?: number;
@@ -89,7 +50,6 @@ type AnnouncementBannerProps = {
 };
 
 const AnnouncementBanner = (props: AnnouncementBannerProps) => {
-  const classes = useStyles();
   const announcementsApi = useApi(announcementsApiRef);
   const viewAnnouncementLink = useRouteRef(announcementViewRouteRef);
   const analytics = useAnalytics();
@@ -136,26 +96,6 @@ const AnnouncementBanner = (props: AnnouncementBannerProps) => {
     ? truncate(announcement.excerpt, excerptLength)
     : announcement.excerpt;
 
-  const message = (
-    <>
-      <Typography
-        component="span"
-        className={classes.bannerIcon}
-        variant="inherit"
-      >
-        📣
-      </Typography>
-      <Link
-        to={viewAnnouncementLink({ id: announcement.id })}
-        variant="inherit"
-        onClick={handleLinkClick}
-      >
-        {title}
-      </Link>
-      &nbsp;– {excerpt}
-    </>
-  );
-
   useEffect(() => {
     if (!bannerOpen) {
       return;
@@ -169,31 +109,39 @@ const AnnouncementBanner = (props: AnnouncementBannerProps) => {
     });
   }, [analytics, announcement.id, announcement.title, bannerOpen]);
 
+  if (!bannerOpen) {
+    return null;
+  }
+
   return (
-    <Snackbar
-      anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
-      open={bannerOpen}
+    <Box
       className={
         variant === 'block'
-          ? classes.blockPositioning
-          : classes.floatingPositioning
+          ? styles.blockPositioning
+          : styles.floatingPositioning
       }
     >
-      <SnackbarContent
-        className={classes.content}
-        message={message}
-        action={[
-          <IconButton
-            key="dismiss"
-            title={t('newAnnouncementBanner.markAsSeen')}
-            color="inherit"
-            onClick={handleDismiss}
+      <Flex align="center" className={styles.content}>
+        <Text as="span" className={styles.bannerIcon}>
+          📣
+        </Text>
+        <Box className={styles.message}>
+          <Link
+            to={viewAnnouncementLink({ id: announcement.id })}
+            onClick={handleLinkClick}
           >
-            <Close className={classes.icon} />
-          </IconButton>,
-        ]}
-      />
-    </Snackbar>
+            {title}
+          </Link>
+          &nbsp;– {excerpt}
+        </Box>
+        <ButtonIcon
+          aria-label={t('newAnnouncementBanner.markAsSeen')}
+          onPress={handleDismiss}
+          icon={<RiCloseLine size={20} />}
+          variant="secondary"
+        />
+      </Flex>
+    </Box>
   );
 };
 

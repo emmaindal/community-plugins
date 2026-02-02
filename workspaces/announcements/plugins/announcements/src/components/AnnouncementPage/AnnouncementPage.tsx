@@ -35,7 +35,8 @@ import {
   Announcement,
   MAX_TITLE_LENGTH,
 } from '@backstage-community/plugin-announcements-common';
-import { Grid, Tooltip, Typography } from '@material-ui/core';
+import { Grid, Text, Tooltip } from '@backstage/ui';
+import { TooltipTrigger } from 'react-aria-components';
 import { Alert } from '@material-ui/lab';
 import { announcementViewRouteRef, rootRouteRef } from '../../routes';
 import {
@@ -59,14 +60,14 @@ const AnnouncementDetails = ({
     title: 'Back to announcements',
   };
   const subHeader = (
-    <Typography>
+    <Text>
       By{' '}
       <EntityRefLink
         entityRef={announcement.on_behalf_of || announcement.publisher}
         hideIcon
       />
       , {DateTime.fromISO(announcement.created_at).toRelative()}
-    </Typography>
+    </Text>
   );
 
   const maxLength = titleLength ?? MAX_TITLE_LENGTH;
@@ -74,9 +75,10 @@ const AnnouncementDetails = ({
   const isTruncated = announcement.title.length > maxLength;
 
   const titleElement = isTruncated ? (
-    <Tooltip title={announcement.title} arrow>
-      <Typography component="span">{title}</Typography>
-    </Tooltip>
+    <TooltipTrigger>
+      <Text as="span">{title}</Text>
+      <Tooltip>{announcement.title}</Tooltip>
+    </TooltipTrigger>
   ) : (
     title
   );
@@ -150,11 +152,11 @@ export const AnnouncementPage = (props: AnnouncementPageProps) => {
       <Header title={title} subtitle={props.subtitle} />
 
       <Content>
-        <Grid container justifyContent="center" alignItems="center">
-          <Grid item sm={6}>
+        <Grid.Root columns={{ sm: '12' }}>
+          <Grid.Item colSpan={{ sm: '6' }} colStart={{ sm: '4' }}>
             {content}
-          </Grid>
-        </Grid>
+          </Grid.Item>
+        </Grid.Root>
       </Content>
     </Page>
   );

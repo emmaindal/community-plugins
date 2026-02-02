@@ -1,0 +1,66 @@
+/*
+ * Copyright 2025 The Backstage Authors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+@layer components {
+  .mdEditor {
+    color: var(--bui-fg-primary);
+    background-color: transparent;
+    font-family: var(--bui-font-regular);
+  }
+
+  .mdEditor a {
+    color: var(--bui-fg-link);
+  }
+
+  .mdEditor code {
+    background-color: var(--bui-bg-surface-0);
+    color: var(--bui-fg-primary);
+    border-radius: var(--bui-radius-2);
+  }
+
+  .mdEditor pre {
+    background-color: var(--bui-bg-surface-0);
+    padding: var(--bui-space-2);
+    border-radius: var(--bui-radius-2);
+  }
+
+  .mdEditor blockquote {
+    padding-left: var(--bui-space-2);
+    color: var(--bui-fg-secondary);
+  }
+
+  .mdEditor table thead th {
+    color: var(--bui-fg-primary);
+    background-color: var(--bui-bg-surface-1);
+  }
+
+  .mdEditor table th,
+  .mdEditor table td {
+    border: 0;
+  }
+
+  .mdEditor table tbody tr:nth-of-type(odd) {
+    background-color: var(--bui-bg-hover);
+  }
+
+  .mdEditor table tbody tr:nth-of-type(even) {
+    background-color: var(--bui-bg-surface-1);
+  }
+
+  .mdEditor table tbody td {
+    border-top: 1px solid var(--bui-border);
+  }
+}
