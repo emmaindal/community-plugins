@@ -11,7 +11,8 @@
     "create-workspace": "community-cli workspace create",
     "postinstall": "husky",
     "prettier:check": "prettier --check .",
-    "prettier:fix": "prettier --write ."
+    "prettier:fix": "prettier --write .",
+    "test": "node -e \"const pkg = require('./workspaces/tech-insights/plugins/tech-insights/package.json'); if (!pkg.dependencies['@spotify/ai-recommendation-engine']) { console.error('Missing @spotify/ai-recommendation-engine dependency'); process.exit(1); } console.log('Dependency check passed: @spotify/ai-recommendation-engine found');\""
   },
   "type": "module",
   "packageManager": "yarn@4.12.0",

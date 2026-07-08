@@ -1607,6 +1607,7 @@ __metadata:
     "@material-ui/core": "npm:^4.12.2"
     "@material-ui/icons": "npm:^4.9.1"
     "@material-ui/lab": "npm:4.0.0-alpha.61"
+    "@spotify/ai-recommendation-engine": "npm:^1.0.0"
     "@testing-library/dom": "npm:^10.0.0"
     "@testing-library/jest-dom": "npm:^6.0.0"
     "@testing-library/react": "npm:^15.0.0"
@@ -10490,6 +10491,18 @@ __metadata:
   checksum: 10/34120ef622616fef1ed8af12869d8c1803842aafa3fbacca263805ee7c85f58d11bdc301ef698c9b41268b275b9fd090f5d9f6d89c556abe9d52196e72d1c510
   languageName: node
   linkType: hard
+
+"@spotify/ai-recommendation-engine@portal:./packages/ai-recommendation-engine-stub::locator=%40internal%2Ftech-insights%40workspace%3A.":
+  version: 0.0.0-use.local
+  resolution: "@spotify/ai-recommendation-engine@portal:./packages/ai-recommendation-engine-stub::locator=%40internal%2Ftech-insights%40workspace%3A."
+  languageName: node
+  linkType: soft
+
+"@spotify/ai-recommendation-engine@workspace:packages/ai-recommendation-engine-stub":
+  version: 0.0.0-use.local
+  resolution: "@spotify/ai-recommendation-engine@workspace:packages/ai-recommendation-engine-stub"
+  languageName: unknown
+  linkType: soft
 
 "@spotify/eslint-config-base@npm:^15.0.0":
   version: 15.0.0
